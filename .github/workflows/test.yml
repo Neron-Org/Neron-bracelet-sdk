@@ -1,0 +1,26 @@
+name: Test
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  iphone:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+      - run: xcodebuild build -scheme NeronBraceletDemo -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO | tail -20
+        shell: bash -eo pipefail {0}
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: ./gradlew --no-daemon :bracelet:testReleaseUnitTest :bracelet:assembleRelease :sample:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: "android/*/build/outputs/**/*.a[ap][rk]" }
